@@ -164,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final i18n = I18n(Localizations.localeOf(context));
     return Scaffold(
       appBar: AppBar(
-        title: Text(i18n.homeTitle),
+        title: const Text('STARTRESCUE', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4)),
         actions: [
           IconButton(
             tooltip: i18n.flowchart,
@@ -197,40 +197,114 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ListView(
-          children: [
-            Text(i18n.homeSubtitle, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nameCtrl,
-              decoration: InputDecoration(labelText: i18n.nameLabel),
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _sectorCtrl,
-              decoration: InputDecoration(labelText: i18n.sectorLabel),
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _idCtrl,
-              decoration: InputDecoration(labelText: i18n.idLabel),
-              textInputAction: TextInputAction.done,
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _start,
-                child: Text(i18n.startBtn(20)),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final theme = Theme.of(context);
+            final colors = theme.colorScheme;
+            final hero = Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF211A42), Color(0xFF35246B)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(24),
               ),
-            ),
-          ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.monitor_heart_outlined, color: Color(0xFFC4B5FD), size: 42),
+                  const SizedBox(height: 24),
+                  const Text('EMERGENCY TRAINING PLATFORM',
+                    style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 11, letterSpacing: 1.5)),
+                  const SizedBox(height: 12),
+                  Text(i18n.t('Cada decisão importa.', 'Every decision matters.', 'Cada decisión importa.'),
+                    style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, height: 1.12)),
+                  const SizedBox(height: 16),
+                  Text(i18n.t('Pratique a triagem START em cenários simulados de emergência.',
+                    'Practice START triage in simulated emergency scenarios.',
+                    'Practica el triaje START en escenarios simulados de emergencia.'),
+                    style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 16, height: 1.5)),
+                  const SizedBox(height: 24),
+                  Wrap(spacing: 12, runSpacing: 12, children: [
+                    _metric('20', i18n.t('Casos', 'Cases', 'Casos')),
+                    _metric('10 s', i18n.t('Por caso', 'Per case', 'Por caso')),
+                    _metric('START', i18n.t('Método', 'Method', 'Método')),
+                  ]),
+                  const SizedBox(height: 24),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Color(0xFFB5A5E8))),
+                    onPressed: _showFlowchart,
+                    icon: const Icon(Icons.account_tree_outlined),
+                    label: Text(i18n.flowchart),
+                  ),
+                ],
+              ),
+            );
+            final form = Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: colors.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(i18n.t('Nova sessão', 'New session', 'Nueva sesión'),
+                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Text(i18n.homeSubtitle, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 24),
+                  TextField(controller: _nameCtrl, decoration: InputDecoration(labelText: i18n.nameLabel, prefixIcon: const Icon(Icons.person_outline)), textInputAction: TextInputAction.next),
+                  const SizedBox(height: 16),
+                  TextField(controller: _sectorCtrl, decoration: InputDecoration(labelText: i18n.sectorLabel, prefixIcon: const Icon(Icons.groups_outlined)), textInputAction: TextInputAction.next),
+                  const SizedBox(height: 16),
+                  TextField(controller: _idCtrl, decoration: InputDecoration(labelText: i18n.idLabel, prefixIcon: const Icon(Icons.badge_outlined)), textInputAction: TextInputAction.done),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(onPressed: _start, icon: const Icon(Icons.play_arrow_rounded), label: Text(i18n.startBtn(20))),
+                  const SizedBox(height: 16),
+                  Text(i18n.t('Uso educacional. Não substitui protocolos institucionais.',
+                    'Educational use. Does not replace institutional protocols.',
+                    'Uso educativo. No sustituye protocolos institucionales.'),
+                    style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+                ],
+              ),
+            );
+            return SingleChildScrollView(
+              padding: EdgeInsets.all(constraints.maxWidth >= 900 ? 32 : 16),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1180),
+                  child: constraints.maxWidth >= 900
+                    ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Expanded(flex: 6, child: hero),
+                        const SizedBox(width: 24),
+                        Expanded(flex: 5, child: form),
+                      ])
+                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        hero, const SizedBox(height: 20), form,
+                      ]),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
+
+  Widget _metric(String value, String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      color: const Color(0xFF44366E),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+      Text(label, style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12)),
+    ]),
+  );
 }
