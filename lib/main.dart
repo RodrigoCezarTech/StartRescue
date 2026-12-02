@@ -24,20 +24,12 @@ class _StartRescueAppState extends State<StartRescueApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Método START',
+      title: 'StartRescue',
       themeMode: _mode,
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        colorScheme: const ColorScheme.dark(primary: Color(0xFF7C4DFF)),
-        useMaterial3: true,
-      ),
-      theme: ThemeData(
-        brightness: Brightness.light,
-        colorScheme: const ColorScheme.light(primary: Color(0xFF7C4DFF)),
-        useMaterial3: true,
-      ),
+      darkTheme: _buildTheme(Brightness.dark),
+      theme: _buildTheme(Brightness.light),
 
-      // 🔑 Delegates e idiomas suportados
+      // Supported languages
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -56,4 +48,35 @@ class _StartRescueAppState extends State<StartRescueApp> {
       ),
     );
   }
+}
+
+ThemeData _buildTheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final scheme = ColorScheme.fromSeed(
+    seedColor: const Color(0xFF7C4DFF),
+    brightness: brightness,
+    surface: dark ? const Color(0xFF151D30) : const Color(0xFFFFFFFF),
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: dark ? const Color(0xFF0B1020) : const Color(0xFFF3F5FA),
+    appBarTheme: AppBarTheme(
+      backgroundColor: dark ? const Color(0xFF0B1020) : const Color(0xFFF3F5FA),
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+  );
 }
