@@ -137,7 +137,7 @@ final rule = ctrl.currentRule();
 
 return Scaffold(
 appBar: AppBar(
-title: Text(i18n.appTitle),
+title: const Text('STARTRESCUE 2.0'),
 leading: IconButton(
 icon: const Icon(Icons.arrow_back),
 onPressed: () => Navigator.of(context).maybePop(),
@@ -203,13 +203,14 @@ const SizedBox(height: 8),
 
 Expanded(
 child: SingleChildScrollView(
-child: Column(
+child: LayoutBuilder(builder: (context, constraints) {
+final assessment = Column(
 crossAxisAlignment: CrossAxisAlignment.stretch,
 children: [
 Text(i18n.t('Intervenções', 'Interventions', 'Intervenciones'), style: Theme.of(context).textTheme.titleMedium),
 const SizedBox(height: 8),
 Wrap(spacing: 8, runSpacing: 8, children: [
-OutlinedButton(
+OutlinedButton.icon(
 onPressed: () {
 final caseData = c;
 
@@ -236,7 +237,8 @@ duration: const Duration(seconds: 1),
 ),
 );
 },
-child: Text(i18n.applyTourniquet),
+icon: const Icon(Icons.medical_services_outlined),
+label: Text(i18n.applyTourniquet),
 ),
 OutlinedButton(
 onPressed: () {
@@ -250,13 +252,16 @@ duration: const Duration(seconds: 1),
 );
 
 },
-child: Text(i18n.openAirway),
+icon: const Icon(Icons.air),
+label: Text(i18n.openAirway),
 ),
 ]),
 const SizedBox(height: 12),
 _CaseCard(i18n: i18n, data: c, airwayOpened: ctrl.airwayOpened),
 const SizedBox(height: 12),
 
+Text(i18n.t('Classificação START', 'START classification', 'Clasificación START'), style: Theme.of(context).textTheme.titleMedium),
+const SizedBox(height: 8),
 GridView.count(
 crossAxisCount: 2,
 mainAxisSpacing: 10,
@@ -281,7 +286,21 @@ Text(
 ],
 const SizedBox(height: 12),
 ],
-),
+);
+final scene = _OperationalPanel(i18n: i18n);
+if (constraints.maxWidth >= 850) {
+return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+Expanded(flex: 4, child: scene),
+const SizedBox(width: 16),
+Expanded(flex: 6, child: assessment),
+]);
+}
+return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+assessment,
+const SizedBox(height: 12),
+scene,
+]);
+}),
 ),
 ),
 
@@ -415,4 +434,82 @@ child: Text(color.label(i18n.lang)),
 ),
 );
 }
+}
+
+class _OperationalPanel extends StatelessWidget {
+  final I18n i18n;
+  const _OperationalPanel({required this.i18n});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF081525),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFF237B9E)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(i18n.t('CENTRAL DE OPERAÇÕES', 'OPERATIONS CENTER', 'CENTRO DE OPERACIONES'),
+          style: const TextStyle(color: Color(0xFF67E8F9), letterSpacing: 1.4, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 16),
+        AspectRatio(
+          aspectRatio: 16 / 10,
+          child: CustomPaint(painter: _RescueScenePainter()),
+        ),
+        const SizedBox(height: 16),
+        Text(i18n.t('Ambiente de treinamento', 'Training environment', 'Entorno de entrenamiento'),
+          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        Text(i18n.t('Ilustração ambiental. Utilize os dados clínicos para classificar a vítima.',
+          'Environmental illustration. Use clinical data to classify the patient.',
+          'Ilustración ambiental. Utilice los datos clínicos para clasificar a la víctima.'),
+          style: const TextStyle(color: Color(0xFFCBD5E1))),
+      ]),
+    );
+  }
+}
+
+class _RescueScenePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 320, size.height / 200);
+    final p = Paint();
+    p.shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+      colors: [Color(0xFF06101F), Color(0xFF25445C)]).createShader(const Rect.fromLTWH(0, 0, 320, 200));
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 320, 200), const Radius.circular(12)), p);
+    p.shader = null;
+    p.color = const Color(0xFF142333);
+    canvas.drawPath(Path()..moveTo(0, 200)..lineTo(120, 95)..lineTo(200, 95)..lineTo(320, 200)..close(), p);
+    p.color = const Color(0xFF52677C);
+    p.strokeWidth = 2;
+    for (var y = 110.0; y < 200; y += 20) {
+      canvas.drawLine(Offset(160, y), Offset(160, y + 8), p);
+    }
+    for (final light in [const Offset(112, 70), const Offset(190, 70)]) {
+      p.shader = RadialGradient(colors: [light.dx < 150 ? const Color(0xAAEF4444) : const Color(0xAA38BDF8), const Color(0x00000000)])
+        .createShader(Rect.fromCircle(center: light, radius: 65));
+      canvas.drawCircle(light, 65, p);
+    }
+    p.shader = null;
+    p.color = const Color(0xFFCBD5E1);
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(95, 78, 115, 65), const Radius.circular(8)), p);
+    p.color = const Color(0xFF233B50);
+    canvas.drawRect(const Rect.fromLTWH(102, 85, 45, 23), p);
+    p.color = const Color(0xFFDC2626);
+    canvas.drawRect(const Rect.fromLTWH(170, 94, 9, 30), p);
+    canvas.drawRect(const Rect.fromLTWH(160, 104, 29, 9), p);
+    p.color = const Color(0xFFEF4444);
+    canvas.drawRect(const Rect.fromLTWH(102, 70, 28, 7), p);
+    p.color = const Color(0xFF38BDF8);
+    canvas.drawRect(const Rect.fromLTWH(178, 70, 28, 7), p);
+    p.color = const Color(0xFF030712);
+    canvas.drawCircle(const Offset(117, 143), 12, p);
+    canvas.drawCircle(const Offset(188, 143), 12, p);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _RescueScenePainter oldDelegate) => false;
 }
