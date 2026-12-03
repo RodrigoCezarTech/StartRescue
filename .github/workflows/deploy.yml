@@ -48,7 +48,7 @@ jobs:
         run: |
           flutter clean
           flutter pub get
-          flutter build web --release --base-href "/StartRescue/beta/"
+          flutter build web --release --pwa-strategy=none --base-href "/StartRescue/beta/"
 
       - name: Assemble stable and beta
         run: |
