@@ -44,6 +44,7 @@ jobs:
 
       - name: Build beta
         run: |
+          flutter clean
           flutter pub get
           flutter build web --release --base-href "/StartRescue/beta/"
 
