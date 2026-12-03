@@ -34,6 +34,24 @@ jobs:
       - name: Build Flutter Web
         run: flutter build web --release --base-href "/StartRescue/"
 
+      - name: Preserve stable build
+        run: mv build/web "$RUNNER_TEMP/startrescue-stable"
+
+      - name: Checkout beta
+        uses: actions/checkout@v4
+        with:
+          ref: develop-v2
+
+      - name: Build beta
+        run: |
+          flutter pub get
+          flutter build web --release --base-href "/StartRescue/beta/"
+
+      - name: Assemble stable and beta
+        run: |
+          mv build/web "$RUNNER_TEMP/startrescue-stable/beta"
+          mv "$RUNNER_TEMP/startrescue-stable" build/web
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
