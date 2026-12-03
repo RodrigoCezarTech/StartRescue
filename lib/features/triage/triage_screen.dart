@@ -1,6 +1,4 @@
 
-// triage_screen.dart
-
 import 'package:flutter/material.dart';
 
 import 'models.dart';
@@ -30,7 +28,7 @@ TriageController? _ctrl;
 void didChangeDependencies() {
 super.didChangeDependencies();
 final loc = Localizations.localeOf(context);
-// Assumindo que I18n está disponível
+
 final i18n = I18n(loc);
 
 if (_ctrl == null) {
@@ -164,21 +162,54 @@ PopupMenuItem(value: Locale('en'), child: Text('English')),
 PopupMenuItem(value: Locale('es'), child: Text('Español')),
 ],
 ),
-TextButton(
-onPressed: () {
-setState(() => ctrl.openAirway());
 
-ScaffoldMessenger.of(context).showSnackBar(
-SnackBar(
-content: Text(i18n.airwayOpenedMsg),
-duration: const Duration(seconds: 1),
+],
 ),
-);
+body: SafeArea(
+child: Padding(
+padding: const EdgeInsets.all(12),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.stretch,
+children: [
+Container(
+padding: const EdgeInsets.all(16),
+decoration: BoxDecoration(
+gradient: const LinearGradient(colors: [Color(0xFF101E35), Color(0xFF23335B)]),
+borderRadius: BorderRadius.circular(18),
+),
+child: Column(children: [
+Row(children: [
+const Icon(Icons.monitor_heart_outlined, color: Color(0xFF67E8F9)),
+const SizedBox(width: 8),
+Expanded(child: Text('${i18n.caseTitle} • $page', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+Text('${ctrl.secondsLeft}s', style: TextStyle(color: ctrl.secondsLeft <= 3 ? const Color(0xFFFCA5A5) : const Color(0xFF67E8F9), fontSize: 30, fontWeight: FontWeight.bold)),
+]),
+const SizedBox(height: 12),
+LinearProgressIndicator(value: (ctrl.secondsLeft / widget.form.timeLimitSec).clamp(0.0, 1.0).toDouble(), backgroundColor: const Color(0xFF334155), color: const Color(0xFF67E8F9)),
+]),
+),
 
-},
-child: Text(i18n.openAirway, style: const TextStyle(color: Colors.white)),
+if (ctrl.airwayOpened || ctrl.tourniquet) ...[
+const SizedBox(height: 8),
+Wrap(
+spacing: 8,
+children: [
+if (ctrl.airwayOpened) Chip(label: Text(i18n.airwayOpenedMsg)),
+if (ctrl.tourniquet) Chip(label: Text(i18n.tourniquetAppliedNowClassify)),
+],
 ),
-TextButton(
+],
+const SizedBox(height: 8),
+
+Expanded(
+child: SingleChildScrollView(
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.stretch,
+children: [
+Text(i18n.t('Intervenções', 'Interventions', 'Intervenciones'), style: Theme.of(context).textTheme.titleMedium),
+const SizedBox(height: 8),
+Wrap(spacing: 8, runSpacing: 8, children: [
+OutlinedButton(
 onPressed: () {
 final caseData = c;
 
@@ -205,44 +236,34 @@ duration: const Duration(seconds: 1),
 ),
 );
 },
-child: Text(i18n.applyTourniquet, style: const TextStyle(color: Colors.white)),
+child: Text(i18n.applyTourniquet),
 ),
-],
-),
-body: SafeArea(
-child: Padding(
-padding: const EdgeInsets.all(12),
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.stretch,
-children: [
-// cabeçalho
-Text('${i18n.caseTitle}  •  $page  •  ${ctrl.secondsLeft}s',
-style: Theme.of(context).textTheme.titleMedium),
+OutlinedButton(
+onPressed: () {
+setState(() => ctrl.openAirway());
 
-if (ctrl.airwayOpened || ctrl.tourniquet) ...[
-const SizedBox(height: 8),
-Wrap(
-spacing: 8,
-children: [
-if (ctrl.airwayOpened) Chip(label: Text(i18n.airwayOpenedMsg)),
-if (ctrl.tourniquet) Chip(label: Text(i18n.tourniquetAppliedNowClassify)),
-],
+ScaffoldMessenger.of(context).showSnackBar(
+SnackBar(
+content: Text(i18n.airwayOpenedMsg),
+duration: const Duration(seconds: 1),
 ),
-],
-const SizedBox(height: 8),
+);
 
-// Conteúdo rolável
-Expanded(
-child: SingleChildScrollView(
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.stretch,
-children: [
+},
+child: Text(i18n.openAirway),
+),
+]),
+const SizedBox(height: 12),
 _CaseCard(i18n: i18n, data: c, airwayOpened: ctrl.airwayOpened),
 const SizedBox(height: 12),
 
-Wrap(
-spacing: 12,
-runSpacing: 12,
+GridView.count(
+crossAxisCount: 2,
+mainAxisSpacing: 10,
+crossAxisSpacing: 10,
+mainAxisExtent: 58,
+shrinkWrap: true,
+physics: const NeverScrollableScrollPhysics(),
 children: [
 _ColorButton(color: TriageColor.green,  i18n: i18n, onTap: () => _tryAnswer(TriageColor.green)),
 _ColorButton(color: TriageColor.yellow, i18n: i18n, onTap: () => _tryAnswer(TriageColor.yellow)),
@@ -264,7 +285,6 @@ const SizedBox(height: 12),
 ),
 ),
 
-// Botão fixo
 SafeArea(
 top: false,
 child: SizedBox(
@@ -286,7 +306,7 @@ child: Text(i18n.next),
 }
 }
 
-/// ---------- UI helpers ----------
+
 
 class _CaseCard extends StatelessWidget {
 final I18n i18n;
@@ -333,12 +353,9 @@ const SizedBox(height: 8),
 
 _row(context, i18n.ageLabel, '${data.idade}   |   ${i18n.sexLabel}: ${_sex(data.sexo)}'),
 
-// Gestante: só mostra para sexo feminino
 if (data.sexo == Sex.female)
 _row(context, i18n.pregnant, data.gestante),
 
-
-// Idoso: mostra apenas quando verdadeiro
 if (data.idoso)
 _row(context, i18n.elderly, i18n.yes),
 
@@ -347,17 +364,30 @@ _row(context, i18n.walk, _yn(data.deambula)),
 _row(context, i18n.breathInit, _yn(data.respIni)),
 if (!data.respIni && airwayOpened)
 _row(context, i18n.breathAfter, _yn(data.respPos)),
-_row(context, 'FR', _frText()),
-_row(context, 'TEC', _tecText()),
+const SizedBox(height: 12),
+Row(children: [
+Expanded(child: _vital('FR', _frText())),
+const SizedBox(width: 10),
+Expanded(child: _vital('TEC', _tecText())),
+]),
+const SizedBox(height: 12),
 _row(context, i18n.obeys, _yn(_obedeceDisplay())),
 
-// Lesões traduzidas via I18n
 _row(context, i18n.injuries, i18n.lesionToLocale(data.lesao)),
 ],
 ),
 ),
 );
 }
+
+Widget _vital(String label, String value) => Container(
+padding: const EdgeInsets.all(12),
+decoration: BoxDecoration(color: const Color(0xFF101E35), borderRadius: BorderRadius.circular(12)),
+child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+Text(label, style: const TextStyle(color: Color(0xFFCBD5E1))),
+FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(color: Color(0xFF67E8F9), fontSize: 30, fontWeight: FontWeight.bold))),
+]),
+);
 
 Widget _row(BuildContext context, String k, String v) =>
 Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Text('$k: $v'));
@@ -372,7 +402,7 @@ const _ColorButton({required this.color, required this.i18n, required this.onTap
 @override
 Widget build(BuildContext context) {
 return SizedBox(
-width: (MediaQuery.of(context).size.width - 12 * 3) / 2,
+width: double.infinity,
 height: 52,
 child: ElevatedButton(
 onPressed: onTap,
