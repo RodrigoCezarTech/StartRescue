@@ -177,12 +177,12 @@ PopupMenuItem(value: Locale('es'), child: Text('Español')),
 ),
 body: SafeArea(
 child: Padding(
-padding: const EdgeInsets.all(12),
+padding: const EdgeInsets.all(10),
 child: Column(
 crossAxisAlignment: CrossAxisAlignment.stretch,
 children: [
 Container(
-padding: const EdgeInsets.all(16),
+padding: const EdgeInsets.all(10),
 decoration: BoxDecoration(
 gradient: const LinearGradient(colors: [Color(0xFF101E35), Color(0xFF23335B)]),
 borderRadius: BorderRadius.circular(18),
@@ -273,22 +273,6 @@ const SizedBox(height: 12),
 _CaseCard(i18n: i18n, data: c, airwayOpened: ctrl.airwayOpened),
 const SizedBox(height: 12),
 
-Text(i18n.t('Classificação START', 'START classification', 'Clasificación START'), style: Theme.of(context).textTheme.titleMedium),
-const SizedBox(height: 8),
-GridView.count(
-crossAxisCount: constraints.maxWidth >= 1100 ? 4 : 2,
-mainAxisSpacing: 10,
-crossAxisSpacing: 10,
-mainAxisExtent: 76,
-shrinkWrap: true,
-physics: const NeverScrollableScrollPhysics(),
-children: [
-_ColorButton(color: TriageColor.green,  i18n: i18n, onTap: () => _tryAnswer(TriageColor.green)),
-_ColorButton(color: TriageColor.yellow, i18n: i18n, onTap: () => _tryAnswer(TriageColor.yellow)),
-_ColorButton(color: TriageColor.red,    i18n: i18n, onTap: () => _tryAnswer(TriageColor.red)),
-_ColorButton(color: TriageColor.black,  i18n: i18n, onTap: () => _tryAnswer(TriageColor.black)),
-],
-),
 
 if (ctrl.selected != null) ...[
 const SizedBox(height: 12),
@@ -317,10 +301,28 @@ scene,
 ),
 ),
 
+Text(i18n.t('Classificação START', 'START classification', 'Clasificación START'), style: Theme.of(context).textTheme.titleMedium),
+const SizedBox(height: 8),
+GridView.count(
+crossAxisCount: MediaQuery.sizeOf(context).width >= 600 ? 4 : 2,
+mainAxisSpacing: 10,
+crossAxisSpacing: 10,
+mainAxisExtent: 60,
+shrinkWrap: true,
+physics: const NeverScrollableScrollPhysics(),
+children: [
+_ColorButton(color: TriageColor.green,  i18n: i18n, onTap: () => _tryAnswer(TriageColor.green)),
+_ColorButton(color: TriageColor.yellow, i18n: i18n, onTap: () => _tryAnswer(TriageColor.yellow)),
+_ColorButton(color: TriageColor.red,    i18n: i18n, onTap: () => _tryAnswer(TriageColor.red)),
+_ColorButton(color: TriageColor.black,  i18n: i18n, onTap: () => _tryAnswer(TriageColor.black)),
+],
+),
+
+const SizedBox(height: 8),
 SafeArea(
 top: false,
 child: SizedBox(
-height: 56,
+height: 42,
 child: ElevatedButton(
 onPressed: _goNext,
 style: ElevatedButton.styleFrom(
