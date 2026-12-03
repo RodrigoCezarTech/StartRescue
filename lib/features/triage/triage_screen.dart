@@ -87,12 +87,12 @@ _onTimeUp,
 );
 }
 
-ButtonStyle _interventionStyle(bool completed) => OutlinedButton.styleFrom(
+ButtonStyle _interventionStyle(bool completed, {bool hemorrhage = false}) => OutlinedButton.styleFrom(
   minimumSize: const Size(double.infinity, 60),
   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-  backgroundColor: completed ? const Color(0xFF164E63) : const Color(0xFF101E35),
-  foregroundColor: const Color(0xFF67E8F9),
-  side: BorderSide(color: completed ? const Color(0xFF67E8F9) : const Color(0xFF237B9E), width: 1.5),
+  backgroundColor: completed ? const Color(0xFF164E63) : hemorrhage ? const Color(0xFF35131D) : const Color(0xFF101E35),
+  foregroundColor: hemorrhage ? const Color(0xFFFCA5A5) : const Color(0xFF67E8F9),
+  side: BorderSide(color: hemorrhage ? const Color(0xFFEF4444) : const Color(0xFF22D3EE), width: 1.5),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
 );
@@ -221,7 +221,7 @@ Text(i18n.t('Intervenções', 'Interventions', 'Intervenciones'), style: Theme.o
 const SizedBox(height: 8),
 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
 OutlinedButton.icon(
-style: _interventionStyle(ctrl.tourniquet),
+style: _interventionStyle(ctrl.tourniquet, hemorrhage: true),
 onPressed: () {
 final caseData = c;
 
@@ -276,10 +276,10 @@ const SizedBox(height: 12),
 Text(i18n.t('Classificação START', 'START classification', 'Clasificación START'), style: Theme.of(context).textTheme.titleMedium),
 const SizedBox(height: 8),
 GridView.count(
-crossAxisCount: 2,
+crossAxisCount: constraints.maxWidth >= 1100 ? 4 : 2,
 mainAxisSpacing: 10,
 crossAxisSpacing: 10,
-mainAxisExtent: 58,
+mainAxisExtent: 76,
 shrinkWrap: true,
 physics: const NeverScrollableScrollPhysics(),
 children: [
@@ -374,7 +374,8 @@ return data.obedece;
 @override
 Widget build(BuildContext context) {
 return Card(
-shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+color: const Color(0xFF0A1929),
+shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF237B9E))),
 child: Padding(
 padding: const EdgeInsets.all(16),
 child: Column(
@@ -401,9 +402,9 @@ Row(children: [
 Expanded(child: _vital('FR', _frText())),
 const SizedBox(width: 10),
 Expanded(child: _vital('TEC', _tecText())),
+const SizedBox(width: 10),
+Expanded(child: _vital(i18n.obeys, _yn(_obedeceDisplay()))),
 ]),
-const SizedBox(height: 12),
-_vital(i18n.obeys, _yn(_obedeceDisplay())),
 const SizedBox(height: 12),
 
 _row(context, i18n.injuries, i18n.lesionToLocale(data.lesao)),
@@ -415,7 +416,7 @@ _row(context, i18n.injuries, i18n.lesionToLocale(data.lesao)),
 
 Widget _vital(String label, String value) => Container(
 padding: const EdgeInsets.all(12),
-decoration: BoxDecoration(color: const Color(0xFF101E35), borderRadius: BorderRadius.circular(12)),
+decoration: BoxDecoration(color: const Color(0xFF101E35), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF237B9E))),
 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 Text(label, style: const TextStyle(color: Color(0xFFCBD5E1))),
 FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(color: Color(0xFF67E8F9), fontSize: 30, fontWeight: FontWeight.bold))),
@@ -444,7 +445,7 @@ backgroundColor: color.color(),
 foregroundColor: color.fg(),
 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
 ),
-child: Text(color.label(i18n.lang)),
+child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(color == TriageColor.green ? Icons.directions_walk : color == TriageColor.yellow ? Icons.airline_seat_flat : color == TriageColor.red ? Icons.medical_services : Icons.remove_circle_outline, size: 25), const SizedBox(height: 5), Text(color.label(i18n.lang), style: const TextStyle(fontWeight: FontWeight.bold))])),
 ),
 );
 }
@@ -468,8 +469,8 @@ class _OperationalPanel extends StatelessWidget {
           style: const TextStyle(color: Color(0xFF67E8F9), letterSpacing: 1.4, fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
         AspectRatio(
-          aspectRatio: 16 / 10,
-          child: CustomPaint(painter: _RescueScenePainter()),
+          aspectRatio: 4 / 3,
+          child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset('assets/images/startrescue_cenario.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => CustomPaint(painter: _RescueScenePainter()))),
         ),
         const SizedBox(height: 16),
         Text(i18n.t('Ambiente de treinamento', 'Training environment', 'Entorno de entrenamiento'),
