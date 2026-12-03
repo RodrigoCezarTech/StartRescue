@@ -164,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final i18n = I18n(Localizations.localeOf(context));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('STARTRESCUE', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+        title: const Text('STARTRESCUE 2.0', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4)),
         actions: [
           IconButton(
             tooltip: i18n.flowchart,
@@ -206,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF211A42), Color(0xFF35246B)],
+                  colors: [Color(0xFF081525), Color(0xFF102D46)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -215,10 +215,22 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.monitor_heart_outlined, color: Color(0xFFC4B5FD), size: 42),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: Image.asset('assets/images/rescue_hero.jpg',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF142D49), Color(0xFF321B32)])),
+                          child: const Center(child: Icon(Icons.emergency_outlined, size: 84, color: Color(0xFF67E8F9))),
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 24),
                   const Text('EMERGENCY TRAINING PLATFORM',
-                    style: TextStyle(color: Color(0xFFC4B5FD), fontSize: 11, letterSpacing: 1.5)),
+                    style: TextStyle(color: Color(0xFF67E8F9), fontSize: 11, letterSpacing: 1.5)),
                   const SizedBox(height: 12),
                   Text(i18n.t('Cada decisão importa.', 'Every decision matters.', 'Cada decisión importa.'),
                     style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, height: 1.12)),
@@ -235,7 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ]),
                   const SizedBox(height: 24),
                   OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Color(0xFFB5A5E8))),
+                    style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Color(0xFF237B9E))),
                     onPressed: _showFlowchart,
                     icon: const Icon(Icons.account_tree_outlined),
                     label: Text(i18n.flowchart),
@@ -264,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
                   TextField(controller: _idCtrl, decoration: InputDecoration(labelText: i18n.idLabel, prefixIcon: const Icon(Icons.badge_outlined)), textInputAction: TextInputAction.done),
                   const SizedBox(height: 24),
-                  FilledButton.icon(onPressed: _start, icon: const Icon(Icons.play_arrow_rounded), label: Text(i18n.startBtn(20))),
+                  FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0891B2), foregroundColor: Colors.white, minimumSize: const Size(0, 56)), onPressed: _start, icon: const Icon(Icons.play_arrow_rounded), label: Text(i18n.startBtn(20))),
                   const SizedBox(height: 16),
                   Text(i18n.t('Uso educacional. Não substitui protocolos institucionais.',
                     'Educational use. Does not replace institutional protocols.',
@@ -277,7 +289,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.all(constraints.maxWidth >= 900 ? 32 : 16),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1180),
+                  constraints: const BoxConstraints(maxWidth: 1440),
                   child: constraints.maxWidth >= 900
                     ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(flex: 6, child: hero),
@@ -299,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _metric(String value, String label) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
-      color: const Color(0xFF44366E),
+      color: const Color(0xFF17354D),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
