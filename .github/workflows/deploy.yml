@@ -47,7 +47,7 @@ jobs:
       - name: Build beta
         run: |
           flutter clean
-          # Build the latest beta source with its responsive controls.
+          # Build beta with fixed intervention and classification controls.
           flutter pub get
           flutter build web --release --pwa-strategy=none --base-href "/StartRescue/beta/"
 
