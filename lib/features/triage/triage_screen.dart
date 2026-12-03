@@ -88,13 +88,13 @@ _onTimeUp,
 }
 
 ButtonStyle _interventionStyle(bool completed, {bool hemorrhage = false}) => OutlinedButton.styleFrom(
-  minimumSize: const Size(double.infinity, 60),
-  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+  minimumSize: const Size(0, 48),
+  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
   backgroundColor: completed ? const Color(0xFF164E63) : hemorrhage ? const Color(0xFF35131D) : const Color(0xFF101E35),
   foregroundColor: hemorrhage ? const Color(0xFFFCA5A5) : const Color(0xFF67E8F9),
   side: BorderSide(color: hemorrhage ? const Color(0xFFEF4444) : const Color(0xFF22D3EE), width: 1.5),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+  textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
 );
 
 void _tryAnswer(TriageColor color) {
@@ -199,27 +199,9 @@ LinearProgressIndicator(value: (ctrl.secondsLeft / widget.form.timeLimitSec).cla
 ]),
 ),
 
-if (ctrl.airwayOpened || ctrl.tourniquet) ...[
-const SizedBox(height: 8),
-Wrap(
-spacing: 8,
-children: [
-if (ctrl.airwayOpened) Chip(label: Text(i18n.airwayOpenedMsg)),
-if (ctrl.tourniquet) Chip(label: Text(i18n.tourniquetAppliedNowClassify)),
-],
-),
-],
-const SizedBox(height: 8),
+const SizedBox(height: 6),
 
-Expanded(
-child: SingleChildScrollView(
-child: LayoutBuilder(builder: (context, constraints) {
-final assessment = Column(
-crossAxisAlignment: CrossAxisAlignment.stretch,
-children: [
-Text(i18n.t('Intervenções', 'Interventions', 'Intervenciones'), style: Theme.of(context).textTheme.titleMedium),
-const SizedBox(height: 8),
-Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+Row(children: [Expanded(child: 
 OutlinedButton.icon(
 style: _interventionStyle(ctrl.tourniquet, hemorrhage: true),
 onPressed: () {
@@ -249,9 +231,9 @@ duration: const Duration(seconds: 1),
 );
 },
 icon: Icon(ctrl.tourniquet ? Icons.check_circle_outline : Icons.medical_services_outlined, size: 26),
-label: Text(i18n.applyTourniquet),
+label: FittedBox(fit: BoxFit.scaleDown, child: Text(i18n.applyTourniquet)),
 ),
-const SizedBox(height: 10),
+), const SizedBox(width: 8), Expanded(child: 
 OutlinedButton.icon(
 style: _interventionStyle(ctrl.airwayOpened),
 onPressed: () {
@@ -266,10 +248,16 @@ duration: const Duration(seconds: 1),
 
 },
 icon: Icon(ctrl.airwayOpened ? Icons.check_circle_outline : Icons.air, size: 26),
-label: Text(i18n.openAirway),
+label: FittedBox(fit: BoxFit.scaleDown, child: Text(i18n.openAirway)),
 ),
-]),
-const SizedBox(height: 12),
+)]),
+const SizedBox(height: 6),
+Expanded(
+child: SingleChildScrollView(
+child: LayoutBuilder(builder: (context, constraints) {
+final assessment = Column(
+crossAxisAlignment: CrossAxisAlignment.stretch,
+children: [
 _CaseCard(i18n: i18n, data: c, airwayOpened: ctrl.airwayOpened),
 const SizedBox(height: 12),
 
@@ -292,11 +280,7 @@ const SizedBox(width: 16),
 Expanded(flex: 6, child: assessment),
 ]);
 }
-return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-assessment,
-const SizedBox(height: 12),
-scene,
-]);
+return assessment;
 }),
 ),
 ),
@@ -307,7 +291,7 @@ GridView.count(
 crossAxisCount: MediaQuery.sizeOf(context).width >= 600 ? 4 : 2,
 mainAxisSpacing: 10,
 crossAxisSpacing: 10,
-mainAxisExtent: 60,
+mainAxisExtent: 52,
 shrinkWrap: true,
 physics: const NeverScrollableScrollPhysics(),
 children: [
@@ -379,7 +363,7 @@ return Card(
 color: const Color(0xFF0A1929),
 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF237B9E))),
 child: Padding(
-padding: const EdgeInsets.all(16),
+padding: const EdgeInsets.all(10),
 child: Column(
 crossAxisAlignment: CrossAxisAlignment.start,
 children: [
@@ -417,7 +401,7 @@ _row(context, i18n.injuries, i18n.lesionToLocale(data.lesao)),
 }
 
 Widget _vital(String label, String value) => Container(
-padding: const EdgeInsets.all(12),
+padding: const EdgeInsets.all(8),
 decoration: BoxDecoration(color: const Color(0xFF101E35), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF237B9E))),
 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 Text(label, style: const TextStyle(color: Color(0xFFCBD5E1))),
