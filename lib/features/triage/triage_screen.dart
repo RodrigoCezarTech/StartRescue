@@ -87,6 +87,16 @@ _onTimeUp,
 );
 }
 
+ButtonStyle _interventionStyle(bool completed) => OutlinedButton.styleFrom(
+  minimumSize: const Size(double.infinity, 60),
+  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+  backgroundColor: completed ? const Color(0xFF164E63) : const Color(0xFF101E35),
+  foregroundColor: const Color(0xFF67E8F9),
+  side: BorderSide(color: completed ? const Color(0xFF67E8F9) : const Color(0xFF237B9E), width: 1.5),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+);
+
 void _tryAnswer(TriageColor color) {
 final i18n = I18n(Localizations.localeOf(context));
 final ctrl = _ctrl!;
@@ -209,8 +219,9 @@ crossAxisAlignment: CrossAxisAlignment.stretch,
 children: [
 Text(i18n.t('Intervenções', 'Interventions', 'Intervenciones'), style: Theme.of(context).textTheme.titleMedium),
 const SizedBox(height: 8),
-Wrap(spacing: 8, runSpacing: 8, children: [
+Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
 OutlinedButton.icon(
+style: _interventionStyle(ctrl.tourniquet),
 onPressed: () {
 final caseData = c;
 
@@ -237,10 +248,12 @@ duration: const Duration(seconds: 1),
 ),
 );
 },
-icon: const Icon(Icons.medical_services_outlined),
+icon: Icon(ctrl.tourniquet ? Icons.check_circle_outline : Icons.medical_services_outlined, size: 26),
 label: Text(i18n.applyTourniquet),
 ),
-OutlinedButton(
+const SizedBox(height: 10),
+OutlinedButton.icon(
+style: _interventionStyle(ctrl.airwayOpened),
 onPressed: () {
 setState(() => ctrl.openAirway());
 
@@ -252,7 +265,7 @@ duration: const Duration(seconds: 1),
 );
 
 },
-icon: const Icon(Icons.air),
+icon: Icon(ctrl.airwayOpened ? Icons.check_circle_outline : Icons.air, size: 26),
 label: Text(i18n.openAirway),
 ),
 ]),
@@ -390,7 +403,8 @@ const SizedBox(width: 10),
 Expanded(child: _vital('TEC', _tecText())),
 ]),
 const SizedBox(height: 12),
-_row(context, i18n.obeys, _yn(_obedeceDisplay())),
+_vital(i18n.obeys, _yn(_obedeceDisplay())),
+const SizedBox(height: 12),
 
 _row(context, i18n.injuries, i18n.lesionToLocale(data.lesao)),
 ],
