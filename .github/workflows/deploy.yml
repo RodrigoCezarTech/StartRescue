@@ -2,7 +2,7 @@ name: Deploy StartRescue Web
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop-v2]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
